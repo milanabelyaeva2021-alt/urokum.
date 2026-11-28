@@ -595,7 +595,7 @@ async function startQuiz(){
  }
  $("readEnd").hidden=true;$("finished").hidden=true;$("paragraphSummary").hidden=true;
  const card=$("quiz");card.hidden=false;card.replaceChildren();
- card.append(make("span","pill","Навчальна зупинка"),make("h2",null,"Перевіримо, що ти зрозумів(ла)"));
+ card.append(make("h2",null,"Перевіримо, що ти зрозумів(ла)"));
  const status=make("p","small","ШІ готує 5 запитань: 4 з варіантами відповідей і 1 письмове.");
  const skip=make("button","secondary quiz-skip","Пропустити перевірку →");skip.onclick=skipCheckpoint;
  card.append(status,skip);go(card);
@@ -977,9 +977,9 @@ function showQuestion(){
  const index=state.index,q=state.questions[index],card=$("quiz");
  card.hidden=false;card.replaceChildren();
  card.append(quizStepBar(state));
- const label=make("span","pill",state.mode==="point"?"Навчальна зупинка":
-  state.mode==="practice"?"Повторення складного":"Самостійна робота");
- card.append(label,make("p","qNo","Запитання "+(index+1)+" із "+state.questions.length),
+ if(state.mode!=="point")card.append(make("span","pill",
+  state.mode==="practice"?"Повторення складного":"Самостійна робота"));
+ card.append(make("p","qNo","Запитання "+(index+1)+" із "+state.questions.length),
   make("h2","questionText",q.question));
  const feedback=make("div","quizFeedback");feedback.hidden=true;
  let verified=false,verifyButton=null,skipButton=null;
@@ -1366,7 +1366,7 @@ function showCompletion(already){
    secondary.append(practice);
   }
  }
- const again=make("button","secondary",incomplete?"Пройти 5 запитань":"↻ Пройти пункт ще раз");
+ const again=make("button","secondary",attempt?"↻ Пройти ще раз":"Пройти 5 запитань");
  again.onclick=startQuiz;secondary.append(again);
  if(finalPoint){
 
