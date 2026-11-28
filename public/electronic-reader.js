@@ -835,7 +835,12 @@ function revealEvidenceInText(quote,area=$("ebookText"),onBack=()=>go($("quiz"))
   // Exactly one return button, directly after the highlighted answer.
   mark.after(back);
   const details=mark.closest("details");if(details){details.hidden=false;details.open=true;}
-  mark.scrollIntoView({behavior:"smooth",block:"center"});
+  // Wait for the highlighted element to be laid out before scrolling.
+  // The evidence viewer must not subsequently scroll to its own heading.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(mark.isConnected&&!mark.closest("[hidden]"))
+    mark.scrollIntoView({behavior:"auto",block:"center",inline:"nearest"});
+  }));
   return true;
  }
  return false;
@@ -1021,7 +1026,9 @@ async function showPreparedEvidenceForQuestion(q){
   host.replaceChildren(make("p","source-note","Не вдалося завантажити текст підручника."));
   const back=make("button","secondary","← Повернутися до запитання");back.onclick=returnToQuizFromEvidence;host.append(back);
  }
- go(box);
+ // When a quote is found, revealEvidenceInText handles precise scrolling.
+ // Calling go(box) here previously overrode it and jumped to the beginning.
+ if(!matched)go(box);
 }
 async function showEvidenceForQuestion(q,feedback,mode){
  if(Array.isArray(q.evidenceQuotes))return showPreparedEvidenceForQuestion(q);
