@@ -651,8 +651,13 @@ app.post("/api/quiz-report",limitRequests("quiz-report",8,60*60*1000),(req,res)=
 
 // Keep internal assessment vocabulary out of learner-facing feedback.
 // The JSON reference answer is a grading aid, not something to cite to pupils.
+function naturalTutorFeedback(value){
+ return String(value||"").trim()
+  .replace(/(?:^|(?<=[.!?]\s))(?:(?:У|В)\s+тексті|У\s+підручнику|Згідно\s+з\s+(?:текстом|підручником)|Як\s+(?:написано|зазначено|сказано)\s+у\s+тексті)\s*(?:(?:прямо\s+)?(?:зазначено|написано|сказано|йдеться|вказано|описано|пояснено))?\s*,?\s*(?:що\s+)?/giu,"")
+  .replace(/\s{2,}/gu," ").trim();
+}
 function studentFacingFeedback(value){
- const sentences=String(value||"").trim().split(/(?<=[.!?])\s+/u);
+ const sentences=naturalTutorFeedback(value).split(/(?<=[.!?])\s+/u);
  const visible=sentences.filter(sentence=>!/референтн|референс|еталонн|еталону|критері(?:й|ї|ям) оцінювання|оцінювальн(?:а|ої) модел/iu.test(sentence));
  return visible.join(" ").trim()||"Відповідь перевірено.";
 }
@@ -923,7 +928,7 @@ app.post("/api/tutor", aiLimiter, async (req, res) => {
         response:{answer:output.trim()}
       });
     }
-    res.json({ answer: output || "Не вдалося отримати відповідь." });
+    res.json({ answer: naturalTutorFeedback(output || "Не вдалося отримати відповідь.") });
   } catch { res.status(502).json({ error: "Не вдалося зв'язатися із сервісом ШІ." }); }
 });
 
