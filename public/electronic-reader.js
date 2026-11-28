@@ -243,6 +243,7 @@ function renderEbookBlocks(host,blocks){
   }
   if(block.type==="terms"){
    const details=make("details","ebook-vocab");
+   details.open=true;
    details.append(make("summary",null,"📖 "+(block.title||"Словничок")));
    const dl=make("dl");
    for(const item of block.entries||[]){
@@ -252,12 +253,14 @@ function renderEbookBlocks(host,blocks){
   }
   if(block.type==="note"){
    const details=make("details","ebook-fact");
+   details.open=true;
    details.append(make("summary",null,"✨ "+(block.title||"Цікавий факт")));
    details.append(make("p",null,bookTypography(block.text||"")));
    host.append(details);continue;
   }
   if(block.type==="source"){
    const details=make("details","ebook-source");
+   details.open=true;
    details.append(make("summary",null,"📜 "+(block.title||"Історичне джерело")));
    details.append(make("p","source-caption",block.caption||""));
    details.append(make("blockquote",null,bookTypography(block.text||"")));
@@ -596,7 +599,7 @@ async function startQuiz(){
  $("readEnd").hidden=true;$("finished").hidden=true;$("paragraphSummary").hidden=true;
  const card=$("quiz");card.hidden=false;card.replaceChildren();
  card.append(make("h2",null,"Перевіримо, що ти зрозумів(ла)"));
- const status=make("p","small","ШІ готує 5 запитань: 4 з варіантами відповідей і 1 письмове.");
+ const status=make("p","small","Завантаження запитань…");
  const skip=make("button","secondary quiz-skip","Пропустити перевірку →");skip.onclick=skipCheckpoint;
  card.append(status,skip);go(card);
  const version=loadToken,attempt=++quizRun;
