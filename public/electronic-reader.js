@@ -1028,7 +1028,7 @@ async function showPreparedEvidenceForQuestion(q){
  }
  // When a quote is found, revealEvidenceInText handles precise scrolling.
  // Calling go(box) here previously overrode it and jumped to the beginning.
- if(!matched)go(box);
+ if(!host.querySelector("mark.ebook-source-highlight"))go(box);
 }
 async function showEvidenceForQuestion(q,feedback,mode){
  if(Array.isArray(q.evidenceQuotes))return showPreparedEvidenceForQuestion(q);
