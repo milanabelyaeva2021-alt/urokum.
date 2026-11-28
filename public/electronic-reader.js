@@ -1177,6 +1177,17 @@ function showQuestion(){
      "»: ти вибрав(ла) "+item.studentChoice+
      ". Цей варіант описує інше поняття. Тут правильне визначення — "+
      item.correctChoice+".").join("\n");
+    if(q.prepared){
+     const lines=wrong.map(item=>{
+      const correct=q.options[q.answers[item.number-1]];
+      const chosen=q.options[values[item.number-1]];
+      const hint=q.rows[item.number-1].toLocaleLowerCase("uk").includes("пам'ять")?
+       "Історична пам’ять стосується збереження й передачі уявлень про минуле.":"Політична нація — це громадяни однієї держави, яких об’єднує громадянство та політична спільність.";
+      return item.number+". "+hint+" Ти вибрав(ла) «"+chosen+"», а правильне визначення — «"+correct+"».";
+     }).join("\n");
+     explainMarkup(detail,lines);
+     if(state.results[index])state.results[index].explanation=lines;
+    }else{
     const version=loadToken;
     aiCall("explain-wrong-matches",{
      text:String(current?.text||globalLessonText()).slice(0,14000),
@@ -1191,6 +1202,7 @@ function showQuestion(){
      explainMarkup(detail,fallback);
      if(state.results[index])state.results[index].explanation=fallback;
     });
+    }
    }
   };
   card.append(rows,check,skipOne,feedback);return;
@@ -1234,6 +1246,10 @@ function showQuestion(){
    panel.append(title,content);feedback.append(panel);
    const fallback=falseItems.map(item=>item.number+". "+(item.correction||
     "Це твердження суперечить матеріалу підручника.")).join("\n");
+   if(q.prepared){
+    explainMarkup(content,fallback);
+    if(state.results[index])state.results[index].explanation=fallback;
+   }else{
    const version=loadToken;
    aiCall("explain-false-statements",{
     text:String(current?.text||globalLessonText()).slice(0,14000),
@@ -1247,6 +1263,7 @@ function showQuestion(){
     explainMarkup(content,fallback);
     if(state.results[index])state.results[index].explanation=fallback;
    });
+   }
   };
   card.append(rows,check,skipOne,feedback);return;
  }
@@ -1254,11 +1271,11 @@ function showQuestion(){
   const rows=make("div","fixed-question-rows"),inputs=[];
   q.prompts.forEach((value,i)=>{
    const label=make("label","fixed-question-row");label.append(make("strong",null,(i+1)+". "+value));
-   const input=make("input");input.type="text";input.placeholder=q.prompts.length===1?"Назва поняття або скорочення":"Ім’я або прізвище";input.autocomplete="off";
+   const input=make("input");input.type="text";input.placeholder=Array.isArray(q.requiredTerms)?"Назви обидва процеси":q.prompts.length===1?"Назва поняття або скорочення":"Ім’я або прізвище";input.autocomplete="off";
    label.append(input);rows.append(label);inputs.push(input);
   });
   const normalize=x=>String(x||"").toLocaleLowerCase("uk").replace(/[’ʼ']/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-  const check=make("button","primary",q.prompts.length===1?"Перевірити поняття":"Перевірити імена");verifyButton=check;
+  const check=make("button","primary",Array.isArray(q.requiredTerms)?"Перевірити відповідь":q.prompts.length===1?"Перевірити поняття":"Перевірити імена");verifyButton=check;
   check.onclick=()=>{
    if(!current()||verified)return;
    const values=inputs.map(x=>normalize(x.value));
