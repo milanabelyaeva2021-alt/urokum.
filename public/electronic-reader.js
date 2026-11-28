@@ -416,7 +416,7 @@ async function loadPoint(i,j){
 // Cache only reusable explanations, never a learner's free-form writing or chat.
 // The cache key includes the exact task inputs and source text, so a different
 // mistake or a revised paragraph gets its own explanation.
-const EXPLANATION_STORE="urokum:ai-explanations:v2:"+BOOK;
+const EXPLANATION_STORE="urokum:ai-explanations:v3:"+BOOK;
 const EXPLANATION_TASKS=new Set(["explain-wrong-matches","explain-false-statements","explain-wrong-answer"]);
 const EXPLANATION_TTL=30*24*60*60*1000;
 let explanationCache=fromStore(EXPLANATION_STORE,{});
@@ -1355,9 +1355,10 @@ function showQuestion(){
   check.disabled=true;
   record({status:chosen===q.correct?"correct":"wrong",userAnswer:q.options[chosen],
    correctAnswer:q.options[q.correct],explanation:q.explanation||""},
-   (chosen===q.correct?"✓ Правильно! ":"✕ Неправильна відповідь. Правильна: "+
-    q.options[q.correct]+(/[.!?…]\s*$/u.test(q.options[q.correct])?" ":". "))+
-    (q.explanation||"Перечитай відповідний уривок підручника."));
+   chosen===q.correct?"✓ Правильно!":
+    "✕ Неправильна відповідь. Правильна: "+q.options[q.correct]+
+    (/[.!?…]\s*$/u.test(q.options[q.correct])?"":"."));
+
  };
  card.append(answers,check,skipOne,feedback);
 }
