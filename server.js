@@ -654,7 +654,7 @@ app.post("/api/quiz-report",limitRequests("quiz-report",8,60*60*1000),(req,res)=
 function naturalTutorFeedback(value){
  let answer=String(value||"").trim();
  // Remove textbook-attribution boilerplate even when used mid-sentence.
- answer=answer.replace(/(?:\b(?:у|в)\s+(?:самому\s+)?(?:тексті|підручнику)|згідно\s+з\s+(?:текстом|підручником)|як\s+(?:зазначено|написано|сказано)\s+(?:у|в)\s+(?:тексті|підручнику))\s*(?:(?:прямо|чітко)\s+)?(?:зазначено|написано|сказано|йдеться|вказано|описано|пояснено)?\s*(?:,|:)?\s*(?:що\s+)?/giu,"");
+ answer=answer.replace(/(?:(?:у|в)\s+(?:самому\s+)?(?:тексті|підручнику)|згідно\s+з\s+(?:текстом|підручником)|як\s+(?:зазначено|написано|сказано)\s+(?:у|в)\s+(?:тексті|підручнику))\s*(?:(?:прямо|чітко)\s+)?(?:зазначено|написано|сказано|йдеться|вказано|описано|пояснено)?\s*(?:,|:)?\s*(?:що\s+)?/giu,"");
  // Do not display a circular justification that merely says a response
  // differs from the correct fact. The key is already shown above.
  const chunks=answer.split(/(?<=[.!?])\s+/u);
