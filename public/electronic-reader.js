@@ -8,6 +8,7 @@ const SAVE="urokum:ebook-reading:"+BOOK, DONE="urokum:ebook-finished:"+BOOK,
 let lessons=[],points={},current=null,lessonIndex=0,pointIndex=0,loadToken=0;
 let completed=new Set(),reviews=new Set(),skipped=new Set(),quizState=null,quizRun=0;
 let locallySavedQuestions={},locallySavedReviews={},pointAttempts={},readerFontSize=19;
+let lastReviewAttempt=null,practiceReturnMode="point";
 const textCache=new Map(),summaryCache=new Map();
 const RETELL_KEY="urokum:retell-submitted:"+BOOK;
 let retellDone=fromStore(RETELL_KEY,{});
@@ -1646,11 +1647,15 @@ function finishQuiz(mode){
    make("h2",null,"Тренування завершено"),
    make("div","score-big",score+" із "+state.questions.length),
    make("p","small","Це тренування не змінює результат основної перевірки."));
-  const back=make("button","primary","До результату пункту");
-  back.onclick=()=>showCompletion(true);
+  const back=make("button","primary",practiceReturnMode==="review"?"До результату самостійної":"До результату пункту");
+  back.onclick=()=>practiceReturnMode==="review"?
+   showReviewCompleted(lastReviewAttempt?.skipped||false,lastReviewAttempt?.score||0,lastReviewAttempt?.total||0):
+   showCompletion(true);
   host.append(back);go(host);return;
  }
  if(!hasSkipped){reviews.add(lesson.id);toStore(REVIEW_DONE,[...reviews])}
+ lastReviewAttempt={score,total:state.questions.length,results:results.slice(),questions:state.questions,
+  sourceText:state.sourceText||"",skipped:hasSkipped};
  showReviewCompleted(hasSkipped,score,state.questions.length);
 }
 function addMistakeReview(host,attempt){
@@ -1701,6 +1706,7 @@ function showCompletion(already){
    "Наступний пункт →");
  goNext.onclick=()=>nextPoint();if(!finalPoint)primary.append(goNext);
  host.append(primary);
+ const directActions=lessonIndex===0&&pointIndex===3;
  const extra=make("details","completion-more");
  extra.append(make("summary",null,"Додаткові дії"));
  const secondary=make("div","actions");
@@ -1708,7 +1714,7 @@ function showCompletion(already){
    secondary.append(goNext);
   }
  if(attempt){
-  const mistakes=addMistakeReview(extra,attempt);
+  const mistakes=addMistakeReview(directActions?host:extra,attempt);
   const reviewButton=make("button","secondary","Переглянути помилки");
   reviewButton.onclick=()=>{
    mistakes.hidden=!mistakes.hidden;
@@ -1720,6 +1726,7 @@ function showCompletion(already){
   if(missedIndices.length&&missedIndices.every(i=>attempt.questions?.[i])){
    const practice=make("button","secondary","Повторити складне");
    practice.onclick=()=>{
+    practiceReturnMode="point";
     quizState={questions:missedIndices.map(i=>attempt.questions[i]),index:0,
      mode:"practice",done:0,results:[],loadVersion:loadToken};
     host.hidden=true;$("paragraphSummary").hidden=true;$("quiz").hidden=false;
@@ -1733,7 +1740,8 @@ function showCompletion(already){
  if(finalPoint){
 
  }
- extra.append(secondary);host.append(extra);
+ if(directActions)host.append(secondary);
+ else{extra.append(secondary);host.append(extra)}
  if(finalPoint)showParagraphSummary();
  else $("paragraphSummary").hidden=true;
  if(!already)go(host);
@@ -1876,18 +1884,38 @@ async function startParagraphReview(){
  }
 }
 function showReviewCompleted(partial=false,score=null,total=6){
- const host=$("review");host.hidden=false;host.replaceChildren();
+ const host=$("review");$("quiz").hidden=true;$("finished").hidden=true;
+ host.hidden=false;host.replaceChildren();
  host.append(make("h2",null,partial?"Самостійна робота завершена з пропусками":"Самостійну роботу завершено!"));
  if(typeof score==="number")host.append(make("div","score-big",score+" із "+total));
- host.append(make("p","small",partial?"Пропущені запитання не зараховуються як правильні. Самостійну можна пройти ще раз.":"Результат збережено. Можеш переказати матеріал або перейти до наступного параграфа."));
+ const attempt=lastReviewAttempt;
+ const mistakes=attempt?addMistakeReview(host,attempt):null;
  const actions=make("div","actions");
- const retell=make("button","secondary","🧠 Закріпити знання");
- retell.onclick=()=>{
-  host.hidden=true;showCompletion(true);
-  go($("paragraphSummary"));
- };
+ if(attempt){
+  const reviewButton=make("button","secondary","Переглянути помилки");
+  reviewButton.onclick=()=>{
+   mistakes.hidden=!mistakes.hidden;
+   reviewButton.textContent=mistakes.hidden?"Переглянути помилки":"Сховати помилки";
+   if(!mistakes.hidden)go(mistakes);
+  };
+  actions.append(reviewButton);
+  const missedIndices=attempt.results.map((r,i)=>r?.status==="correct"?-1:i)
+   .filter(i=>i>=0&&attempt.questions[i]);
+  if(missedIndices.length){
+   const practice=make("button","secondary","Повторити складне");
+   practice.onclick=()=>{
+    practiceReturnMode="review";
+    quizState={questions:missedIndices.map(i=>attempt.questions[i]),index:0,
+     mode:"practice",done:0,results:[],loadVersion:loadToken,sourceText:attempt.sourceText};
+    host.hidden=true;$("quiz").hidden=false;showQuestion();go($("quiz"));
+   };
+   actions.append(practice);
+  }
+ }
+ const again=make("button","secondary","↻ Пройти ще раз");
+ again.onclick=startParagraphReview;actions.append(again);
  const next=make("button","primary","Продовжити читання →");next.onclick=nextPoint;
- actions.append(retell,next);host.append(actions);go(host);
+ host.append(actions,next);go(host);
 }
 function openRetelling(){
  const host=$("review");$("finished").hidden=true;host.hidden=false;host.replaceChildren();
