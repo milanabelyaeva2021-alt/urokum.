@@ -2150,6 +2150,35 @@ async function showPreparedEvidenceForQuestion(q){
     }
    }
   }
+  if(!matched && q.type==="choice" && Number.isInteger(q.correct)){
+   // A teacher-supplied source quote may not occur verbatim in the
+   // electronic edition. Show a contextual mention, clearly distinguished
+   // from a sentence that actually proves the answer.
+   const target=lessons[lessonIndex]?.id==="p4"&&q.question.includes("натхненником та організатором опору УГКЦ")
+    ?pointIndex:null;
+   const indices=target===null?[pointIndex]:[target];
+   const answerTerms=evidenceTerms(q.options?.[q.correct]||"");
+   for(const i of indices){
+    const part=await fetchPoint(lessonIndex,i);
+    if(version!==loadToken||savedState!==quizState)return;
+    const candidates=candidateEvidenceSentences(q,part)
+     .filter(candidate=>{
+      const tokens=new Set(evidenceTerms(candidate.quote));
+      return answerTerms.filter(t=>tokens.has(t)).length>=2;
+     });
+    for(const candidate of candidates){
+     if(Array.isArray(part.blocks)&&part.blocks.length)renderEbookBlocks(host,part.blocks);
+     else{host.replaceChildren();(part.paragraphs||[]).forEach(p=>host.append(make("p",null,bookTypography(p))))}
+     if(revealEvidenceInText(candidate.quote,host,returnToQuizFromEvidence,true)){
+      const note=make("p","source-note","Знайдено пов’язаний уривок із підручника, але він не є дослівним підтвердженням відповіді на це запитання.");
+      host.prepend(note);
+      $("evidenceTitle").textContent="Пункт "+(i+1)+" · "+book.title;
+      matched=true;break;
+     }
+    }
+    if(matched)break;
+   }
+  }
   if(!matched){
    // Some PDFs export table cells as graphical glyphs rather than text.
    // The first answer was editor-supplied verbatim with a table reference.
