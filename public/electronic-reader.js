@@ -873,8 +873,8 @@ function textbookSentenceRanges(text){
  }
  return ranges;
 }
-function fullSentenceContaining(text,quote){
- const bounds=evidenceBounds(text,quote);
+function fullSentenceContaining(text,quote,{shortExact=false}={}){
+ const bounds=evidenceBounds(text,quote,{shortExact});
  if(!bounds)return null;
  const sentences=textbookSentenceRanges(text);
  if(!sentences.length)return null;
@@ -900,7 +900,12 @@ function revealEvidenceInText(quote,area=$("ebookText"),onBack=()=>go($("quiz"))
    !el.querySelector("p, li, td, th, dd, dt, blockquote, figcaption"));
  for(const el of nodes){
   const full=el.textContent||"";
-  const sentence=exact?evidenceBounds(full,quote,{shortExact:true}):fullSentenceContaining(full,quote);
+  // Highlight the FULL sentence in ordinary prose, even when an editorial
+  // anchor is a short phrase. Preserve exact snippets only for table cells.
+  const tabular=el.matches("td, th");
+  const sentence=tabular&&exact?
+   evidenceBounds(full,quote,{shortExact:true}):
+   fullSentenceContaining(full,quote,{shortExact:exact});
   if(!sentence)continue;
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
   const segments=[];let cursor=0,node;
