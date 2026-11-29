@@ -1706,7 +1706,7 @@ function showCompletion(already){
    "Наступний пункт →");
  goNext.onclick=()=>nextPoint();if(!finalPoint)primary.append(goNext);
  host.append(primary);
- const directActions=lessonIndex===0&&pointIndex===3;
+ const directActions=false; // Point quizzes keep extras collapsed; self-study shows them at the end.
  const extra=make("details","completion-more");
  extra.append(make("summary",null,"Додаткові дії"));
  const secondary=make("div","actions");
@@ -1890,6 +1890,7 @@ function showReviewCompleted(partial=false,score=null,total=6){
  if(typeof score==="number")host.append(make("div","score-big",score+" із "+total));
  const attempt=lastReviewAttempt;
  const mistakes=attempt?addMistakeReview(host,attempt):null;
+ host.append(make("h3",null,"Робота над помилками"));
  const actions=make("div","actions");
  if(attempt){
   const reviewButton=make("button","secondary","Переглянути помилки");
