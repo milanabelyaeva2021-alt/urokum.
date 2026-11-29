@@ -1663,8 +1663,6 @@ function showCompletion(already){
  const secondary=make("div","actions");
   if(finalPoint){
    secondary.append(goNext);
-   const structured=make("button","secondary","Практика без ШІ: хронологія та дати");
-   structured.onclick=startStructuredPractice;secondary.append(structured);
   }
  if(attempt){
   const mistakes=addMistakeReview(extra,attempt);
