@@ -1107,15 +1107,22 @@ function returnToQuizFromEvidence(){
  $("readerArticle").hidden=false;
  const quiz=$("quiz");
  if(quizState)quiz.hidden=false;
- // Show the checked answer together with the next-question button.
- // Avoid the old scroll-to-top behavior that hid the bottom controls.
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ // Scroll to the actual navigation control rather than relying on
+ // document coordinates: hiding the evidence view changes page height and
+ // can cause the browser to restore an earlier scroll position.
+ const revealNext=()=>{
   if(quiz.hidden)return;
   const next=quiz.querySelector('[data-quiz-next="true"]');
   if(!next){quiz.scrollIntoView({behavior:"instant",block:"start"});return}
-  const bottom=next.getBoundingClientRect().bottom+window.scrollY;
-  window.scrollTo({top:Math.max(0,bottom-window.innerHeight+80),behavior:"instant"});
- }));
+  next.scrollIntoView({behavior:"instant",block:"end",inline:"nearest"});
+  // Keep the button above the lower viewport edge, with room to click.
+  const extra=next.getBoundingClientRect().bottom-(window.innerHeight-85);
+  if(extra>0)window.scrollBy({top:extra,behavior:"instant"});
+ };
+ requestAnimationFrame(()=>requestAnimationFrame(revealNext));
+ // The browser may run scroll anchoring once the hidden textbook is
+ // restored. Correct the position once more after layout has settled.
+ setTimeout(revealNext,140);
 }
 function focusEvidenceQuote(value,q){
  return String(value||"").trim();
