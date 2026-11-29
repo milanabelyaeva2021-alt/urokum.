@@ -392,7 +392,7 @@ async function fetchPoint(i,j){
  if(textCache.has(key))return textCache.get(key);
  // Editorially prepared §3 points override PDF extraction, which can
  // accidentally join unrelated lines and paragraphs.
- if(lessons[i]?.id==="p3"&&(j===0||j===1)){
+ if(lessons[i]?.id==="p3"&&j>=0&&j<=2){
   const url="/books/h11/paragraph-3-point-"+(j+1)+".json";
   const response=await fetch(url,{cache:"no-store"});
   if(!response.ok)throw Error("Не вдалося завантажити оновлений текст пункту. Онови сторінку.");
