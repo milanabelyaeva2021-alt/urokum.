@@ -845,6 +845,34 @@ const PREPARED_P2_POINT1=[
     "prepared": true
   }
 ];
+// Compare short factual answers without penalizing capitalization,
+// punctuation, whitespace or a single typo in a sufficiently long word.
+function shortAnswerMatches(value,candidates){
+ const normalize=x=>String(x||"").toLocaleLowerCase("uk")
+  .normalize("NFC").replace(/[’ʼ`]/gu,"'")
+  .replace(/[^\\p{L}\\p{N}]+/gu," ").trim().replace(/\\s+/gu," ");
+ const candidate=normalize(value);
+ if(!candidate)return false;
+ const distanceOne=(a,b)=>{
+  if(a===b)return true;
+  if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,changes=0;
+  while(i<a.length&&j<b.length){
+   if(a[i]===b[j]){i++;j++;continue}
+   if(++changes>1)return false;
+   if(a.length>b.length)i++;
+   else if(b.length>a.length)j++;
+   else{i++;j++}
+  }
+  return changes+(a.length-i)+(b.length-j)<=1;
+ };
+ return candidates.some(raw=>{
+  const expected=normalize(raw);
+  if(expected===candidate)return true;
+  const left=candidate.split(" "),right=expected.split(" ");
+  return left.length===right.length&&left.every((token,i)=>distanceOne(token,right[i]));
+ });
+}
 function validQuestion(q,index,mode="point"){
  if(!q||typeof q.question!=="string"||!q.question.trim())return false;
  if(mode==="review"){
@@ -1636,7 +1664,7 @@ function showQuestion(){
     if(q.prompts.length===1&&Array.isArray(q.requiredTerms))
      return q.requiredTerms.every(term=>v.includes(normalize(term)));
     if(q.prompts.length===1&&Array.isArray(q.aliases?.[i]))
-     return q.aliases[i].some(alias=>normalize(alias)===v);
+     return shortAnswerMatches(inputs[i].value,[q.answers[i],...q.aliases[i]]);
     const expected=normalize(q.answers[i]).split(/\s+/u).filter(x=>x.length>=3);
     const supplied=v.split(/\s+/u).filter(Boolean);
     return expected.some(token=>supplied.includes(token));
