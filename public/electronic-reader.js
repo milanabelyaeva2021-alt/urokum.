@@ -1307,7 +1307,9 @@ function showQuestion(){
    find.onclick=()=>showEvidenceForQuestion(q,feedback,state.mode);
    const row=make("div","source-back-link");row.append(find);card.append(row);
   }
-  card.append(next);go(feedback);
+  // Do not move the viewport when a student checks an answer.
+  // The result is shown below the choices without automatic scrolling.
+  card.append(next);
  };
  const skipOne=make("button","secondary quiz-skip",q.type==="open"?"Пропустити письмову відповідь →":"Пропустити запитання →");skipButton=skipOne;
  skipOne.onclick=()=>{
