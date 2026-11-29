@@ -850,7 +850,7 @@ const PREPARED_P2_POINT1=[
 function shortAnswerMatches(value,candidates){
  const normalize=x=>String(x||"").toLocaleLowerCase("uk")
   .normalize("NFC").replace(/[’ʼ`]/gu,"'")
-  .replace(/[^\\p{L}\\p{N}]+/gu," ").trim().replace(/\\s+/gu," ");
+  .replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/gu," ");
  const candidate=normalize(value);
  if(!candidate)return false;
  const distanceOne=(a,b)=>{
