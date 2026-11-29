@@ -2608,10 +2608,10 @@ async function fullParagraphText(){
 }
 async function preparedReviewQuestions(lesson,text){
  const key=lesson.id;
- // The first two lessons have editor-checked, already-written exam sheets.
- if(key==="p1"||key==="p2"){
+ // The first three lessons have editor-checked, already-written exam sheets.
+ if(key==="p1"||key==="p2"||key==="p3"){
   try{
-   const response=await fetch("/books/h11/review-"+key+".json");
+   const response=await fetch("/books/h11/review-"+key+".json",{cache:"no-store"});
    if(response.ok){
     const data=await response.json();
     if(data.lessonId===key&&Array.isArray(data.questions)&&data.questions.length===12&&
