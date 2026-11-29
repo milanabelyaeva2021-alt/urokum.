@@ -1856,6 +1856,10 @@ function textbookSentenceRanges(text){
  for(let i=0;i<source.length;i++){
   if(!/[.!?]/u.test(source[i]))continue;
   // Do not break after common Ukrainian abbreviations or years ("1945 р.").
+  // Do not treat an initial followed by a surname as a sentence boundary.
+  // E.g. "Смерть митрополита А. Шептицького ..." is one sentence.
+  if(source[i]==="."&&/(?:^|[\s(])[А-ЯІЇЄҐA-Z]\.$/u.test(source.slice(Math.max(0,i-3),i+1))&&
+     /^\s+[А-ЯІЇЄҐA-Z][а-яіїєґa-z'-]{2,}/u.test(source.slice(i+1)))continue;
   const word=source.slice(Math.max(start,i-12),i+1);
   if(/(?:^|[\s(])(?:р|рр|ст|тис|млн|млрд|ім|н|пор|див|рис|табл)\.$/iu.test(word)&&!/^\s+(?:Згодом|Проте|Однак|Натомість|Пізніше|Тоді|Водночас|Відтак|Отже)(?=\s|[,.;])/u.test(source.slice(i+1)))continue;
   if(/\d\.\d/u.test(source.slice(Math.max(0,i-1),i+2)))continue;
