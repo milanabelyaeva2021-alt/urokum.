@@ -104,7 +104,7 @@ el("quizArea").textContent="Готую запитання до прочитан�
 try{const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:"checkpoint",text})});
 const data=await response.json();if(!response.ok)throw Error(data.error||"ШІ тимчасово недоступний");
 if(data.quiz?.question)quizView(data.quiz,"ai");else reflectionView("ШІ не сформував запитання, тому пропонуємо переказ.");}
-catch(e){reflectionView("ШІ-запитання поки недоступні. Для їх роботи власнику сайту потрібно налаштувати OPENAI_API_KEY на сервері.");}}
+catch(e){reflectionView("Зараз не вдалося завантажити запитання. Спробуй пізніше.");}}
 function move(step){if(!unlocked&&step>0)return;const current=lessons[lessonIndex];if(step>0){if(sectionIndex<current.sections.length-1)sectionIndex++;else if(lessonIndex<lessons.length-1){lessonIndex++;sectionIndex=0}else{el("saveMessage").textContent="Ти завершив(ла) всі доступні параграфи!";return}}
 else if(sectionIndex>0)sectionIndex--;else if(lessonIndex>0){lessonIndex--;sectionIndex=lessons[lessonIndex].sections.length-1}
 render()}
