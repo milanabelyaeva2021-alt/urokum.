@@ -1067,6 +1067,41 @@ function returnToQuizFromEvidence(){
 function focusEvidenceQuote(value,q){
  return String(value||"").trim();
 }
+// Diagram answers are chart data, not prose sentences. Match both percentages
+// against the actual textbook chart and reveal that exact chart on screen.
+function revealPreparedChartEvidence(q,part,host){
+ if(!q.question?.includes("Національний склад населення УРСР"))return false;
+ const chart=(part.blocks||[]).find(block=>block.type==="chart"&&
+  block.title?.includes("Національний склад населення УРСР"));
+ if(!chart)return false;
+ const uk=chart.series?.find(x=>x.name==="Українці");
+ const ru=chart.series?.find(x=>x.name==="Росіяни");
+ if(!uk||!ru||Number(uk.percent)!==76.8||Number(ru.percent)!==16.9)return false;
+ const figure=[...host.querySelectorAll("figure.ebook-chart")]
+  .find(x=>x.querySelector("figcaption")?.textContent===chart.title);
+ if(!figure)return false;
+ const names=new Set(["Українці","Росіяни"]);
+ const marks=[];
+ for(const li of figure.querySelectorAll("li")){
+  const span=li.querySelector("span:last-child");
+  if(!span)continue;
+  const matched=[...names].find(name=>span.textContent?.startsWith(name+" — "));
+  if(!matched)continue;
+  const mark=make("mark","ebook-source-highlight",span.textContent);
+  span.replaceWith(mark);marks.push(mark);names.delete(matched);
+ }
+ if(names.size||marks.length!==2)return false;
+ for(const old of host.querySelectorAll(".source-inline-return"))old.remove();
+ const back=make("span","source-inline-return");
+ const button=make("button","secondary","← Повернутися до запитання");
+ button.onclick=returnToQuizFromEvidence;back.append(button);
+ figure.after(back);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(marks[0].isConnected&&!marks[0].closest("[hidden]"))
+   marks[0].scrollIntoView({behavior:"auto",block:"center",inline:"nearest"});
+ }));
+ return true;
+}
 async function showPreparedEvidenceForQuestion(q){
  const savedState=quizState,version=loadToken,book=lessons[lessonIndex];
  const length=(points[book?.id]||[]).length;
@@ -1081,6 +1116,10 @@ async function showPreparedEvidenceForQuestion(q){
    if(version!==loadToken||savedState!==quizState)return;
    if(Array.isArray(part.blocks)&&part.blocks.length)renderEbookBlocks(host,part.blocks);
    else{host.replaceChildren();(part.paragraphs||[]).forEach(p=>host.append(make("p",null,bookTypography(p))))}
+   if(revealPreparedChartEvidence(q,part,host)){
+    $("evidenceTitle").textContent="Пункт "+(i+1)+" · "+book.title;
+    matched=true;break;
+   }
    for(const quote of quotes){
     if(revealEvidenceInText(quote,host,returnToQuizFromEvidence,true)){
      $("evidenceTitle").textContent="Пункт "+(i+1)+" · "+book.title;
