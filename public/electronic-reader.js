@@ -1298,7 +1298,61 @@ function showQuestion(){
  };
 
  // Fixed, teacher-provided question types: no AI answer key is needed.
- if(q.type==="match"||q.type==="order"){
+ if(q.type==="order"){
+  // An ordered, movable list: arrows stay at the RIGHT of each event.
+  // q.options is the initial sequence, q.answers lists option indices
+  // in the correct earliest-to-latest sequence.
+  const rows=make("div","chronology-list");
+  rows.setAttribute("aria-label","Розташуй події від найранішої до найпізнішої");
+  const sequence=q.options.map((_,i)=>i);
+  const letter=i=>"АБВГҐ"[i]||String(i+1);
+  const renderRows=()=>{
+   rows.replaceChildren();
+   sequence.forEach((optionIndex,position)=>{
+    const item=make("div","chronology-row");
+    item.dataset.optionIndex=String(optionIndex);
+    const name=make("span","chronology-name",letter(optionIndex)+". "+q.options[optionIndex]);
+    const arrows=make("div","chronology-arrows");
+    const up=make("button","chronology-arrow","↑"),down=make("button","chronology-arrow","↓");
+    up.type="button";down.type="button";
+    up.setAttribute("aria-label","Перемістити «"+q.options[optionIndex]+"» вище");
+    down.setAttribute("aria-label","Перемістити «"+q.options[optionIndex]+"» нижче");
+    up.title="Вище";down.title="Нижче";
+    up.disabled=verified||position===0;
+    down.disabled=verified||position===sequence.length-1;
+    const swap=(offset)=>{
+     if(verified||!current())return;
+     const destination=position+offset;
+     if(destination<0||destination>=sequence.length)return;
+     [sequence[position],sequence[destination]]=[sequence[destination],sequence[position]];
+     renderRows();
+     const updated=rows.children[destination];
+     updated?.querySelector(offset<0?".chronology-up":".chronology-down")?.focus();
+    };
+    up.classList.add("chronology-up");down.classList.add("chronology-down");
+    up.onclick=()=>swap(-1);down.onclick=()=>swap(1);
+    arrows.append(up,down);item.append(name,arrows);rows.append(item);
+   });
+  };
+  renderRows();
+  const check=make("button","primary","Перевірити послідовність");verifyButton=check;
+  check.onclick=()=>{
+   if(!current()||verified)return;
+   const count=sequence.filter((item,i)=>item===q.answers[i]).length;
+   const status=count===sequence.length?"correct":count>0?"partial":"wrong";
+   for(const [i,item] of [...rows.children].entries())
+    item.classList.add(sequence[i]===q.answers[i]?"answer-correct":"answer-wrong");
+   const key=q.answers.map((optionIndex,i)=>(i+1)+"-"+letter(optionIndex)).join(", ");
+   const response=sequence.map((optionIndex,i)=>(i+1)+"-"+letter(optionIndex)).join(", ");
+   record({status,userAnswer:response,correctAnswer:key,explanation:q.explanation||""},
+    count===sequence.length?"✓ Послідовність правильна.":"Правильний порядок: "+key+".");
+   if(count!==sequence.length&&q.explanation){
+    const detail=make("p","small",q.explanation);feedback.append(detail);
+   }
+  };
+  card.append(rows,check,skipOne,feedback);return;
+ }
+ if(q.type==="match"){
   const rows=make("div","fixed-question-rows"),selects=[];
   q.rows.forEach((name,i)=>{
    const label=make("label","fixed-question-row");label.append(make("strong",null,(i+1)+". "+name));
