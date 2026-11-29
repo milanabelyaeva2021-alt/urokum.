@@ -432,7 +432,7 @@ async function getHistoryEbookPoint(paraIndex,pointIndex){
  if(!points[pointIndex])throw new Error("Unknown teaching point");
  // §1, §2 and §3 point 1 use editorially structured text rather than rough PDF extraction.
  // §2: [ ] = interesting facts, < > = historical sources, " " = tables.
- if(paraIndex===0||paraIndex===1||(paraIndex===2&&pointIndex<=3)){
+ if(paraIndex===0||paraIndex===1||(paraIndex===2&&pointIndex<=4)){
   const basename=paraIndex===0?"intro-point-":paraIndex===1?"paragraph-2-point-":"paragraph-3-point-";
   const file=path.join(__dirname,"public","books","h11",
     basename+String(pointIndex+1)+".json");
