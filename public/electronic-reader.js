@@ -392,7 +392,7 @@ async function fetchPoint(i,j){
  if(textCache.has(key))return textCache.get(key);
  // Editorially prepared §3 points override PDF extraction, which can
  // accidentally join unrelated lines and paragraphs.
- if(lessons[i]?.id==="p3"&&j>=0&&j<=2){
+ if(lessons[i]?.id==="p3"&&j>=0&&j<=3){
   const url="/books/h11/paragraph-3-point-"+(j+1)+".json";
   const response=await fetch(url,{cache:"no-store"});
   if(!response.ok)throw Error("Не вдалося завантажити оновлений текст пункту. Онови сторінку.");
@@ -1309,6 +1309,100 @@ const PREPARED_P3_POINT3=[
     "prepared": true
   }
 ];
+const PREPARED_P3_POINT4=[
+  {
+    "type": "choice",
+    "question": "Як сталінське керівництво реагувало на прохання керівників областей зменшити планові завдання хлібозаготівлі в липні 1946 року?",
+    "options": [
+      "Погодилося зменшити плани та надати продовольчу допомогу селам",
+      "Відповіло репресивними заходами проти керівників колгоспів і комуністів",
+      "Дозволило селянам залишати собі частину врожаю",
+      "Звернулося по міжнародну допомогу до країн Заходу"
+    ],
+    "correct": 1,
+    "sourceQuote": "Відповіддю на звернення про допомогу стали репресивні заходи.",
+    "evidenceQuotes": [
+      "Відповіддю на звернення про допомогу стали репресивні заходи."
+    ],
+    "explanation": "На прохання зменшити плани влада відповіла репресіями, зокрема судовим переслідуванням голів колгоспів і дисциплінарними покараннями.",
+    "prepared": true
+  },
+  {
+    "type": "match",
+    "question": "Установіть відповідність між поняттям та його визначенням.",
+    "rows": [
+      "Голод 1946–1947 рр.",
+      "Масовий штучний голод"
+    ],
+    "options": [
+      "Масова загибель людей від голоду на території УРСР, спричинена умисними діями сталінської влади",
+      "Масовий штучний голод, організований керівництвом ВКП(б) та урядом СРСР",
+      "Тимчасове явище, викликане виключно посухою"
+    ],
+    "answers": [
+      1,
+      0
+    ],
+    "explanation": "Обидва визначення стосуються штучного голоду; варіант В хибний, адже причини не обмежувалися посухою.",
+    "prepared": true
+  },
+  {
+    "type": "multi",
+    "question": "Оберіть правильні твердження про голод 1946–1947 рр.",
+    "options": [
+      "Навесні-влітку 1946 р. 16 областей України уразила посуха, урожайність зернових склала 2–3 ц/га.",
+      "Через голод селяни тікали в більш благополучні райони, але каральні органи їх повертали.",
+      "У 1946–1947 рр. СРСР припинив експорт зерна до країн Європи, щоб допомогти голодуючим.",
+      "За неповними даними, від голоду в 1946–1947 рр. у містах і селах УРСР померло понад 1 млн осіб.",
+      "М. Хрущов отримав від Й. Сталіна повну підтримку та ресурси для подолання голоду."
+    ],
+    "answers": [
+      0,
+      1,
+      3
+    ],
+    "falseExplanations": {
+      "2": "СРСР продовжував експортувати зерно до країн Європи: за 1946—1947 рр. — 2,5 млн т.",
+      "4": "Й. Сталін відкинув прохання М. Хрущова про допомогу."
+    },
+    "explanation": "Правильні твердження — 1, 2 та 4.",
+    "prepared": true
+  },
+  {
+    "type": "short",
+    "question": "Впізнайте подію за описом.",
+    "prompts": [
+      "У березні 1947 року М. Хрущова на посаді першого секретаря ЦК КП(б)У змінив Л. Каганович, а для посівної кампанії надали позику насіння. Про яку подію або реакцію влади йдеться?"
+    ],
+    "answers": [
+      "Зміна керівництва УРСР через голод 1946–1947 рр."
+    ],
+    "aliases": [
+      [
+        "зміна керівництва урср через голод 1946–1947 рр",
+        "зміна керівництва урср",
+        "зміна керівництва через голод",
+        "зміна керівництва",
+        "реакція влади на голод",
+        "реакція влади на голод 1946–1947",
+        "заміна хрущова кагановичем",
+        "заміна хрущова на кагановича",
+        "призначення кагановича",
+        "зміна першого секретаря цк кпбу",
+        "голод 1946–1947 років"
+      ]
+    ],
+    "explanation": "У березні 1947 р. Л. Каганович змінив М. Хрущова на посаді першого секретаря ЦК КП(б)У.",
+    "prepared": true
+  },
+  {
+    "type": "open",
+    "question": "Назвіть дві причини масового штучного голоду 1946–1947 рр. в УРСР, спираючись на текст.",
+    "referenceAnswer": "Зараховуй будь-які ДВІ РІЗНІ правильні причини: (1) посуха 1946 року, неврожай; (2) сталінська політика використання ресурсів села для відбудови промисловості та відмова від необхідних реформ; (3) збільшення примусових планів хлібозаготівлі з 340 до 360 млн пудів і вилучення зерна, навіть насіннєвого фонду; (4) експорт СРСР 2,5 млн т зерна під час голоду; (5) відмова центрального керівництва надати допомогу УРСР. Оцінюй зміст, а не дослівний збіг; одна причина — частково правильно, дві різні — повністю правильно.",
+    "explanation": "Причинами були посуха та державна політика: примусові хлібозаготівлі, експорт зерна й недостатня допомога голодуючим.",
+    "prepared": true
+  }
+];
 function shortAnswerMatches(value,candidates){
  const normalize=x=>String(x||"").toLocaleLowerCase("uk")
   .normalize("NFC").replace(/[’ʼ`]/gu,"'")
@@ -1381,9 +1475,9 @@ function skipCheckpoint(){
 }
 async function startQuiz(){
  if(!current)return;
- if((lessonIndex===0&&pointIndex>=0&&pointIndex<=3)||(lessons[lessonIndex]?.id==="p2"&&pointIndex<=2)||(lessons[lessonIndex]?.id==="p3"&&pointIndex<=2)){
+ if((lessonIndex===0&&pointIndex>=0&&pointIndex<=3)||(lessons[lessonIndex]?.id==="p2"&&pointIndex<=2)||(lessons[lessonIndex]?.id==="p3"&&pointIndex<=3)){
   $("readEnd").hidden=true;$("finished").hidden=true;$("paragraphSummary").hidden=true;
-  const prepared=(lessons[lessonIndex].id==="p3"?[PREPARED_P3_POINT1,PREPARED_P3_POINT2,PREPARED_P3_POINT3][pointIndex]:lessons[lessonIndex].id==="p2"?[PREPARED_P2_POINT1,PREPARED_P2_POINT2,PREPARED_P2_POINT3][pointIndex]:[PREPARED_P1_POINT1,PREPARED_P1_POINT2,PREPARED_P1_POINT3,PREPARED_P1_POINT4][pointIndex]).map(q=>({...q}));
+  const prepared=(lessons[lessonIndex].id==="p3"?[PREPARED_P3_POINT1,PREPARED_P3_POINT2,PREPARED_P3_POINT3,PREPARED_P3_POINT4][pointIndex]:lessons[lessonIndex].id==="p2"?[PREPARED_P2_POINT1,PREPARED_P2_POINT2,PREPARED_P2_POINT3][pointIndex]:[PREPARED_P1_POINT1,PREPARED_P1_POINT2,PREPARED_P1_POINT3,PREPARED_P1_POINT4][pointIndex]).map(q=>({...q}));
   quizState={questions:prepared,index:0,mode:"point",done:0,results:[],loadVersion:loadToken};
   $("quiz").hidden=false;showQuestion();go($("quiz"));return;
  }
