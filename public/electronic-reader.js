@@ -181,6 +181,29 @@ function bookTypography(value){
 }
 
 const safeText=value=>String(value||"").replace(/[\u00ad\u200b\ufeff]/g,"").replace(/\s+/g," ").trim();
+function showConciseMatchingExplanations(root,wrong,raw){
+ root.replaceChildren();
+ const input=String(raw||"").trim();
+ // Accept numbered model responses, but bound every explanation to one short point.
+ const sections=input.split(/(?=\b\d{1,2}[.)]\s)/u)
+  .map(p=>p.trim()).filter(Boolean);
+ const list=make("div","matching-explanation-list");
+ wrong.forEach((item,i)=>{
+  const row=make("div","matching-explanation-item");
+  const name=make("strong",null,item.number+". ");
+  const matching=sections.find(part=>new RegExp("^"+item.number+"[.)]\\s","u").test(part));
+  let detail=matching?matching.replace(/^\d{1,2}[.)]\s*/u,"").trim():"";
+  // Never print sprawling paragraphs: a single short explanation per error.
+  if(detail.length>190){
+   const sentences=detail.match(/[^.!?]+[.!?]?/gu)||[];
+   detail=sentences[0]?.trim()||detail.slice(0,190);
+   if(detail.length>190)detail=detail.slice(0,187).trimEnd()+"…";
+  }
+  if(!detail)detail=item.term+" — "+item.correctChoice+".";
+  row.append(name,document.createTextNode(detail));list.append(row);
+ });
+ root.append(list);
+}
 function explainMarkup(root,text){
  root.replaceChildren();
  for(const [i,line] of String(text||"").split(/\n/).entries()){
@@ -416,7 +439,7 @@ async function loadPoint(i,j){
 // Cache only reusable explanations, never a learner's free-form writing or chat.
 // The cache key includes the exact task inputs and source text, so a different
 // mistake or a revised paragraph gets its own explanation.
-const EXPLANATION_STORE="urokum:ai-explanations:v3:"+BOOK;
+const EXPLANATION_STORE="urokum:ai-explanations:v4:"+BOOK;
 const EXPLANATION_TASKS=new Set(["explain-wrong-matches","explain-false-statements","explain-wrong-answer"]);
 const EXPLANATION_TTL=30*24*60*60*1000;
 let explanationCache=fromStore(EXPLANATION_STORE,{});
@@ -1384,37 +1407,30 @@ function showQuestion(){
      correctChoice:"АБВГҐ"[q.answers[i]]+". "+q.options[q.answers[i]]
     }]);
     const explanation=make("div","wrong-match-explanation");
-    explanation.append(make("strong",null,"Пояснення помилок від Учителя-ШІ"));
-    const detail=make("p","small","Учитель-ШІ розбирає неправильні відповідності…");
+    explanation.append(make("strong",null,"Пояснення помилок"));
+    const detail=make("div","matching-explanations");
     explanation.append(detail);feedback.append(explanation);
-    // If the model is unavailable, explain the semantic difference from
-    // the editor-approved options rather than only repeating letter keys.
-    const fallback=wrong.map(item=>item.number+". «"+item.term+
-     "»: ти вибрав(ла) "+item.studentChoice+
-     ". Цей варіант описує інше поняття. Тут правильне визначення — "+
-     item.correctChoice+".").join("\n");
+    const shortFallback=wrong.map(item=>item.number+". "+item.term+" — "+item.correctChoice+".").join("\n");
     if(q.prepared){
-     const lines=wrong.map(item=>{
-      const correct=q.options[q.answers[item.number-1]];
-      return item.number+". "+q.rows[item.number-1]+": правильна відповідь — "+correct+".";
-     }).join("\n")+"\n"+String(q.explanation||"");
-     explainMarkup(detail,lines);
-     if(state.results[index])state.results[index].explanation=lines;
+     // Prepared assessments have editorially verified keys. A predictable,
+     // concise answer is more useful here than a lengthy generated one.
+     showConciseMatchingExplanations(detail,wrong,shortFallback);
+     if(state.results[index])state.results[index].explanation=shortFallback;
     }else{
-    const version=loadToken;
-    aiCall("explain-wrong-matches",{
-     text:String(current?.text||globalLessonText()).slice(0,14000),
-     wrongMatches:wrong
-    },40000).then(data=>{
-     if(!feedback.isConnected||version!==loadToken)return;
-     const answer=String(data?.answer||"").trim()||fallback;
-     explainMarkup(detail,answer);
-     if(state.results[index])state.results[index].explanation=answer;
-    }).catch(()=>{
-     if(!feedback.isConnected||version!==loadToken)return;
-     explainMarkup(detail,fallback);
-     if(state.results[index])state.results[index].explanation=fallback;
-    });
+     detail.textContent="Готується пояснення…";
+     const version=loadToken;
+     aiCall("explain-wrong-matches",{
+      text:String(current?.text||globalLessonText()).slice(0,14000),
+      wrongMatches:wrong
+     },40000).then(data=>{
+      if(!feedback.isConnected||version!==loadToken)return;
+      showConciseMatchingExplanations(detail,wrong,String(data?.answer||"")||shortFallback);
+      if(state.results[index])state.results[index].explanation=detail.textContent;
+     }).catch(()=>{
+      if(!feedback.isConnected||version!==loadToken)return;
+      showConciseMatchingExplanations(detail,wrong,shortFallback);
+      if(state.results[index])state.results[index].explanation=shortFallback;
+     });
     }
    }
   };
