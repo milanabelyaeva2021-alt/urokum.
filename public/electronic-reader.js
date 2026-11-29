@@ -401,7 +401,7 @@ async function fetchPoint(i,j){
     const paragraphs=data.blocks.filter(b=>b.type==="text").map(b=>b.text);
     const source=data.blocks.flatMap(b=>b.type==="terms"?(b.entries||[]).map(e=>e.term+": "+e.definition):b.text?[b.text]:[]);
     const result={id:"p3",title:lessons[i].title,point:1,pointCount:(points.p3||[]).length,
-     pages:data.pages,paragraphs,blocks:data.blocks,text:source.join("\\n\\n")};
+     pages:data.pages,paragraphs,blocks:data.blocks,text:source.join("\n\n")};
     textCache.set(key,result);
     return result;
    }
