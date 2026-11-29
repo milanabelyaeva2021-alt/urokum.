@@ -1307,9 +1307,17 @@ function showQuestion(){
    find.onclick=()=>showEvidenceForQuestion(q,feedback,state.mode);
    const row=make("div","source-back-link");row.append(find);card.append(row);
   }
-  // Do not move the viewport when a student checks an answer.
-  // The result is shown below the choices without automatic scrolling.
+  // After checking, bring the "Next question" button into view just
+  // enough to be usable. Keep the answer visible; never jump to the button.
   card.append(next);
+  requestAnimationFrame(()=>{
+   if(!current()||!next.isConnected)return;
+   const bottom=next.getBoundingClientRect().bottom;
+   const safeBottom=window.innerHeight-32;
+   if(bottom>safeBottom){
+    window.scrollBy({top:Math.min(bottom-safeBottom,240),behavior:"smooth"});
+   }
+  });
  };
  const skipOne=make("button","secondary quiz-skip",q.type==="open"?"Пропустити письмову відповідь →":"Пропустити запитання →");skipButton=skipOne;
  skipOne.onclick=()=>{
