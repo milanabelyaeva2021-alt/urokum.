@@ -55,9 +55,9 @@ function updateContinue(){
  const button=document.createElement('button');button.className='primary';button.textContent='Відкрити підручник';
  button.onclick=()=>location.href=knownReader;card.append(title,description,button);
 }
-const subjectsByGrade={1:['Українська мова','Математика','Я досліджую світ','Англійська мова'],2:['Українська мова','Математика','Я досліджую світ','Англійська мова'],3:['Українська мова','Математика','Я досліджую світ','Англійська мова'],4:['Українська мова','Математика','Я досліджую світ','Англійська мова'],5:['Українська мова','Математика','Історія','Пізнаємо природу','Англійська мова'],6:['Українська мова','Математика','Історія України','Всесвітня історія','Пізнаємо природу','Географія','Біологія','Англійська мова'],7:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],8:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],9:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],10:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],11:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова']};
-for(let i=1;i<=11;i++){let b=document.createElement('button');b.textContent=i+' клас';b.onclick=()=>chooseGrade(i);$('grades').append(b)}
-function chooseGrade(n){grade=n;preserveState();$('subjectTitle').textContent=`${n} клас · Предмети`;$('subjectGrid').innerHTML='';(subjectsByGrade[n]||[]).forEach(s=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>chooseSubject(s);$('subjectGrid').append(b)});show('subjects')}
+const subjectsByGrade={5:['Українська мова','Математика','Історія','Пізнаємо природу','Англійська мова'],6:['Українська мова','Математика','Історія України','Всесвітня історія','Пізнаємо природу','Географія','Біологія','Англійська мова'],7:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],8:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],9:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],10:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова'],11:['Українська мова','Алгебра','Геометрія','Історія України','Всесвітня історія','Географія','Біологія','Фізика','Хімія','Англійська мова']};
+for(let i=5;i<=11;i++){let b=document.createElement('button');b.textContent=i+' клас';b.onclick=()=>chooseGrade(i);$('grades').append(b)}
+function chooseGrade(n){if(n<5||n>11)return;grade=n;preserveState();$('subjectTitle').textContent=`${n} клас · Предмети`;$('subjectGrid').innerHTML='';(subjectsByGrade[n]||[]).forEach(s=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>chooseSubject(s);$('subjectGrid').append(b)});show('subjects')}
 async function chooseSubject(s){
  subject=s;preserveState();$('bookTitle').textContent=grade+' клас · '+s;
  const list=$('bookList');list.replaceChildren();
@@ -127,8 +127,8 @@ $('pageNumber').addEventListener('keydown',e=>{if(e.key==='Enter')goToPage()});
  const params=new URLSearchParams(location.search);
  let saved=null;try{saved=JSON.parse(localStorage.getItem('urokum:last-selection')||'null')}catch{}
  const incoming=Number(params.get('grade'));
- const nextGrade=(incoming>=1&&incoming<=11)?incoming:Number(saved?.grade);
- if(nextGrade>=1&&nextGrade<=11){
+ const nextGrade=(incoming>=5&&incoming<=11)?incoming:Number(saved?.grade);
+ if(nextGrade>=5&&nextGrade<=11){
   chooseGrade(nextGrade);
   const wanted=params.get('subject')||saved?.subject;
   if(wanted&&(subjectsByGrade[nextGrade]||[]).includes(wanted))chooseSubject(wanted);
