@@ -1105,8 +1105,17 @@ function determineEvidence(q,mode){
 function returnToQuizFromEvidence(){
  $("evidenceView").hidden=true;
  $("readerArticle").hidden=false;
- if(quizState)$("quiz").hidden=false;
- go($("quiz"));
+ const quiz=$("quiz");
+ if(quizState)quiz.hidden=false;
+ // Show the checked answer together with the next-question button.
+ // Avoid the old scroll-to-top behavior that hid the bottom controls.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(quiz.hidden)return;
+  const next=quiz.querySelector('[data-quiz-next="true"]');
+  if(!next){quiz.scrollIntoView({behavior:"instant",block:"start"});return}
+  const bottom=next.getBoundingClientRect().bottom+window.scrollY;
+  window.scrollTo({top:Math.max(0,bottom-window.innerHeight+80),behavior:"instant"});
+ }));
 }
 function focusEvidenceQuote(value,q){
  return String(value||"").trim();
@@ -1258,6 +1267,7 @@ function showQuestion(){
  const current=()=>quizState===state&&state.index===index&&loadToken===state.loadVersion;
  const next=make("button","primary",index===state.questions.length-1?
    "Завершити перевірку":"Наступне запитання →");
+ next.dataset.quizNext="true";
  next.onclick=()=>{
   if(!verified||!current())return;
   next.disabled=true;state.index++;
