@@ -730,9 +730,25 @@ const PREPARED_P1_POINT4=[
 ];
 function validQuestion(q,index,mode="point"){
  if(!q||typeof q.question!=="string"||!q.question.trim())return false;
+ if(mode==="review"){
+  if(q.type==="open")return typeof q.referenceAnswer==="string"&&q.referenceAnswer.trim().length>5;
+  if(q.type==="short")return Array.isArray(q.prompts)&&q.prompts.length>0&&
+   Array.isArray(q.answers)&&q.answers.length===q.prompts.length&&
+   q.answers.every(v=>typeof v==="string"&&v.trim())&&
+   Array.isArray(q.aliases)&&q.aliases.length===q.answers.length;
+  if(q.type==="multi")return Array.isArray(q.options)&&q.options.length>=3&&q.options.length<=8&&
+   Array.isArray(q.answers)&&q.answers.length>0&&
+   q.answers.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length)&&
+   new Set(q.answers).size===q.answers.length;
+  if(q.type==="match"||q.type==="order")return Array.isArray(q.rows)&&q.rows.length>=2&&q.rows.length<=5&&
+   Array.isArray(q.options)&&q.options.length>=q.rows.length&&q.options.length<=5&&
+   Array.isArray(q.answers)&&q.answers.length===q.rows.length&&
+   q.answers.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length)&&
+   new Set(q.answers).size===q.answers.length;
+ }
  if((mode==="point"&&index>=4)||(mode==="review"&&index>=9))
   return q.type==="open"&&typeof q.referenceAnswer==="string"&&q.referenceAnswer.trim().length>5;
- return Array.isArray(q.options)&&q.options.length===4&&
+ return (q.type==="choice"||!q.type)&&Array.isArray(q.options)&&q.options.length===4&&
    q.options.every(x=>typeof x==="string")&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4;
 }
 // Attach the exact textbook sentence to each question before it is saved.
@@ -1275,14 +1291,14 @@ function showQuestion(){
   if(verified||!current())return;
   verified=true;state.skipped=(state.skipped||0)+1;
   state.results[index]={status:"skipped",question:q.question,type:q.type||"choice",correctAnswer:
-    q.type==="open"?q.referenceAnswer:q.type==="short"?q.answers.join("; "):q.type==="match"?q.answers.map((x,i)=>(i+1)+"-"+("АБВГҐ"[x])).join(", "):q.type==="multi"?q.answers.map(x=>x+1).join(", "):q.options?.[q.correct]||""};
+    q.type==="open"?q.referenceAnswer:q.type==="short"?q.answers.join("; "):(q.type==="match"||q.type==="order")?q.answers.map((x,i)=>(i+1)+"-"+("АБВГҐ"[x])).join(", "):q.type==="multi"?q.answers.map(x=>x+1).join(", "):q.options?.[q.correct]||""};
   state.index++;
   if(state.index===state.questions.length)finishQuiz(state.mode);
   else{showQuestion();go($("quiz"))}
  };
 
  // Fixed, teacher-provided question types: no AI answer key is needed.
- if(q.type==="match"){
+ if(q.type==="match"||q.type==="order"){
   const rows=make("div","fixed-question-rows"),selects=[];
   q.rows.forEach((name,i)=>{
    const label=make("label","fixed-question-row");label.append(make("strong",null,(i+1)+". "+name));
@@ -1291,11 +1307,14 @@ function showQuestion(){
    q.options.forEach((value,j)=>{const option=make("option",null,"АБВГҐ"[j]+". "+value);option.value=String(j);select.append(option)});
    label.append(select);rows.append(label);selects.push(select);
   });
-  const check=make("button","primary","Перевірити відповідність");verifyButton=check;
+  const check=make("button","primary",q.type==="order"?"Перевірити послідовність":"Перевірити відповідність");verifyButton=check;
   check.onclick=()=>{
    if(!current()||verified)return;
    const values=selects.map(x=>x.value===""?-1:Number(x.value));
-   if(values.includes(-1)){feedback.hidden=false;feedback.textContent="Заповни всі "+q.rows.length+" відповідності.";return}
+   if(values.includes(-1)){feedback.hidden=false;feedback.textContent=q.type==="order"?"Розташуй усі події за порядком.":"Заповни всі "+q.rows.length+" відповідності.";return}
+   if(q.type==="order"&&new Set(values).size!==values.length){
+    feedback.hidden=false;feedback.textContent="Кожну подію можна вибрати лише один раз.";return;
+   }
    const n=values.filter((x,i)=>x===q.answers[i]).length;
    selects.forEach((el,i)=>{el.disabled=true;el.classList.add(values[i]===q.answers[i]?"field-correct":"field-wrong");el.closest(".fixed-question-row")?.classList.add(values[i]===q.answers[i]?"answer-correct":"answer-wrong")});
    const key=q.answers.map((x,i)=>(i+1)+"-"+("АБВГҐ"[x])).join(", ");
@@ -1323,11 +1342,8 @@ function showQuestion(){
     if(q.prepared){
      const lines=wrong.map(item=>{
       const correct=q.options[q.answers[item.number-1]];
-      const chosen=q.options[values[item.number-1]];
-      const hint=q.rows[item.number-1].toLocaleLowerCase("uk").includes("пам'ять")?
-       "Історична пам’ять стосується збереження й передачі уявлень про минуле.":"Політична нація — це громадяни однієї держави, яких об’єднує громадянство та політична спільність.";
-      return item.number+". "+hint+" Ти вибрав(ла) «"+chosen+"», а правильне визначення — «"+correct+"».";
-     }).join("\n");
+      return item.number+". "+q.rows[item.number-1]+": правильна відповідь — "+correct+".";
+     }).join("\n")+"\n"+String(q.explanation||"");
      explainMarkup(detail,lines);
      if(state.results[index])state.results[index].explanation=lines;
     }else{
@@ -1931,7 +1947,7 @@ function questionContextFromQuiz(q,result){
   sourcePoint:Number.isInteger(q.sourcePoint)?q.sourcePoint:(pointIndex+1),
   answerSubmitted:answered
  };
- if(kind==="match"){
+ if(kind==="match"||kind==="order"){
   context.answerOptions=(q.options||[]).map((v,i)=>("АБВГҐ"[i]+". "+v)).slice(0,5);
   context.questionRows=(q.rows||[]).map((v,i)=>(i+1)+". "+v).slice(0,5);
   if(answered)context.correctMapping=(q.answers||[]).map((n,i)=>({
