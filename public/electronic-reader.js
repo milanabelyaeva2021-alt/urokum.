@@ -392,7 +392,7 @@ async function fetchPoint(i,j){
  if(textCache.has(key))return textCache.get(key);
  // Editorially prepared §3 points override PDF extraction, which can
  // accidentally join unrelated lines and paragraphs.
- if(lessons[i]?.id==="p3"&&j>=0&&j<=3){
+ if(lessons[i]?.id==="p3"&&j>=0&&j<=4){
   const url="/books/h11/paragraph-3-point-"+(j+1)+".json";
   const response=await fetch(url,{cache:"no-store"});
   if(!response.ok)throw Error("Не вдалося завантажити оновлений текст пункту. Онови сторінку.");
@@ -1403,6 +1403,99 @@ const PREPARED_P3_POINT4=[
     "prepared": true
   }
 ];
+const PREPARED_P3_POINT5=[
+  {
+    "type": "choice",
+    "question": "Як змінилася чисельність населення УРСР у 1951 році порівняно з довоєнним 1940 роком?",
+    "options": [
+      "Зросла на 2,5 млн осіб",
+      "Зменшилася на 4,1 млн осіб (становила 37,2 млн)",
+      "Залишилася на тому самому рівні",
+      "Зменшилася на 10 млн осіб"
+    ],
+    "correct": 1,
+    "sourceQuote": "населення республіки в 1951 р. становило 37,2 млн осіб, що на 4,1 млн менше, ніж у довоєнному 1940 р.",
+    "evidenceQuotes": [
+      "населення республіки в 1951 р. становило 37,2 млн осіб, що на 4,1 млн менше, ніж у довоєнному 1940 р."
+    ],
+    "explanation": "У 1951 році населення УРСР становило 37,2 млн осіб — на 4,1 млн менше, ніж у 1940 році.",
+    "prepared": true
+  },
+  {
+    "type": "match",
+    "question": "Установіть відповідність між поняттям та його визначенням.",
+    "rows": [
+      "Грошова реформа",
+      "Скасування карткової системи"
+    ],
+    "options": [
+      "Захід, що мав на меті впорядкувати фінансову систему",
+      "Перехід до продажу товарів у відкритій торгівлі за єдиними державними роздрібними цінами",
+      "Процес прискореної урбанізації"
+    ],
+    "answers": [
+      0,
+      1
+    ],
+    "explanation": "Грошова реформа впорядковувала фінансову систему, а скасування карток означало перехід до відкритої торгівлі за єдиними цінами.",
+    "prepared": true
+  },
+  {
+    "type": "multi",
+    "question": "Оберіть правильні твердження про демографічну ситуацію та рівень життя.",
+    "options": [
+      "За роки війни понад 3 млн громадян республіки загинуло на фронтах.",
+      "Після 1947 р. заробітна плата зросла лише в 1,5 разу, а державні ціни майже втричі перевищували довоєнний рівень.",
+      "Грошова реформа 1947 року найбільше допомогла селянам, які зберігали гроші вдома.",
+      "За вкладами в ощадних касах понад 10 тис. руб. заощадження зменшувалися на дві третини.",
+      "Скасування карткової системи викликало ажіотажний попит на товари в магазинах."
+    ],
+    "answers": [
+      0,
+      1,
+      3
+    ],
+    "falseExplanations": {
+      "2": "Обмін готівки, що зберігалася вдома, відбувався у співвідношенні 1:10, тому селяни зазнали великих втрат.",
+      "4": "У підручнику зазначено, що полиці були заповнені товарами, але попиту на них не було через високі ціни."
+    },
+    "explanation": "Правильні твердження — 1, 2 і 4.",
+    "prepared": true
+  },
+  {
+    "type": "short",
+    "question": "Впізнайте подію за описом.",
+    "prompts": [
+      "У грудні 1947 року скасували картки на продовольчі й промислові товари, запровадили відкриту торгівлю за єдиними цінами та одночасно провели грошову реформу. Назвіть ці зміни."
+    ],
+    "answers": [
+      "Скасування карткової системи та грошова реформа 1947 року"
+    ],
+    "aliases": [
+      [
+        "скасування карткової системи та грошова реформа 1947 року",
+        "скасування карткової системи і грошова реформа",
+        "скасування карток і грошова реформа",
+        "скасування карток та грошова реформа",
+        "скасування карткової системи та грошова реформа",
+        "грошова реформа і скасування карткової системи",
+        "грошова реформа та скасування карткової системи",
+        "грошова реформа 1947 року і скасування карток",
+        "скасування продуктових карток і грошова реформа",
+        "скасування карток та реформа грошей"
+      ]
+    ],
+    "explanation": "У грудні 1947 року скасували карткову систему та провели грошову реформу.",
+    "prepared": true
+  },
+  {
+    "type": "open",
+    "question": "Назвіть два негативні наслідки грошової реформи 1947 року для населення, згадані в тексті.",
+    "referenceAnswer": "Приймай будь-які ДВА РІЗНІ змістовно правильні наслідки: (1) зменшення заощаджень у вкладах (від 3 до 10 тисяч рублів — на третину; понад 10 тисяч — на дві третини); (2) втрати селян та інших людей, які зберігали готівку вдома, через обмін у співвідношенні 1:10; (3) загалом реформа не забезпечила суттєвого підвищення життєвого рівня населення. Не вимагай дослівності та обов'язкового відтворення всіх цифр. Один факт — частково правильно. Не рахуй двічі один і той самий наслідок, просто перефразований.",
+    "explanation": "Реформа знецінила частину заощаджень, особливо готівку селян, і не принесла суттєвого поліпшення рівня життя.",
+    "prepared": true
+  }
+];
 function shortAnswerMatches(value,candidates){
  const normalize=x=>String(x||"").toLocaleLowerCase("uk")
   .normalize("NFC").replace(/[’ʼ`]/gu,"'")
@@ -1475,9 +1568,9 @@ function skipCheckpoint(){
 }
 async function startQuiz(){
  if(!current)return;
- if((lessonIndex===0&&pointIndex>=0&&pointIndex<=3)||(lessons[lessonIndex]?.id==="p2"&&pointIndex<=2)||(lessons[lessonIndex]?.id==="p3"&&pointIndex<=3)){
+ if((lessonIndex===0&&pointIndex>=0&&pointIndex<=3)||(lessons[lessonIndex]?.id==="p2"&&pointIndex<=2)||(lessons[lessonIndex]?.id==="p3"&&pointIndex<=4)){
   $("readEnd").hidden=true;$("finished").hidden=true;$("paragraphSummary").hidden=true;
-  const prepared=(lessons[lessonIndex].id==="p3"?[PREPARED_P3_POINT1,PREPARED_P3_POINT2,PREPARED_P3_POINT3,PREPARED_P3_POINT4][pointIndex]:lessons[lessonIndex].id==="p2"?[PREPARED_P2_POINT1,PREPARED_P2_POINT2,PREPARED_P2_POINT3][pointIndex]:[PREPARED_P1_POINT1,PREPARED_P1_POINT2,PREPARED_P1_POINT3,PREPARED_P1_POINT4][pointIndex]).map(q=>({...q}));
+  const prepared=(lessons[lessonIndex].id==="p3"?[PREPARED_P3_POINT1,PREPARED_P3_POINT2,PREPARED_P3_POINT3,PREPARED_P3_POINT4,PREPARED_P3_POINT5][pointIndex]:lessons[lessonIndex].id==="p2"?[PREPARED_P2_POINT1,PREPARED_P2_POINT2,PREPARED_P2_POINT3][pointIndex]:[PREPARED_P1_POINT1,PREPARED_P1_POINT2,PREPARED_P1_POINT3,PREPARED_P1_POINT4][pointIndex]).map(q=>({...q}));
   quizState={questions:prepared,index:0,mode:"point",done:0,results:[],loadVersion:loadToken};
   $("quiz").hidden=false;showQuestion();go($("quiz"));return;
  }
