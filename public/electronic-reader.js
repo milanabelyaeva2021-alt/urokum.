@@ -390,17 +390,16 @@ function storeLocation(){
 async function fetchPoint(i,j){
  const key=i+":"+j;
  if(textCache.has(key))return textCache.get(key);
- // The editorial version of §3 point 1 is published as static JSON.
- // Prefer it over old server-side PDF extraction to prevent stray text
- // from the previous section and PDF line-joining errors.
- if(lessons[i]?.id==="p3"&&j===0){
-  const response=await fetch("/books/h11/paragraph-3-point-1.json",{cache:"no-store"});
+ // Editorially prepared §3 points override PDF extraction, which can
+ // accidentally join unrelated lines and paragraphs.
+ if(lessons[i]?.id==="p3"&&(j===0||j===1)){
+  const response=await fetch("/books/h11/paragraph-3-point-"+(j+1)+".json",{cache:"no-store"});
   if(response.ok){
    const data=await response.json();
    if(Array.isArray(data.blocks)&&data.blocks.length){
     const paragraphs=data.blocks.filter(b=>b.type==="text").map(b=>b.text);
     const source=data.blocks.flatMap(b=>b.type==="terms"?(b.entries||[]).map(e=>e.term+": "+e.definition):b.text?[b.text]:[]);
-    const result={id:"p3",title:lessons[i].title,point:1,pointCount:(points.p3||[]).length,
+    const result={id:"p3",title:lessons[i].title,point:j+1,pointCount:(points.p3||[]).length,
      pages:data.pages,paragraphs,blocks:data.blocks,text:source.join("\n\n")};
     textCache.set(key,result);
     return result;
