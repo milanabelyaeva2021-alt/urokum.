@@ -393,18 +393,19 @@ async function fetchPoint(i,j){
  // Editorially prepared §3 points override PDF extraction, which can
  // accidentally join unrelated lines and paragraphs.
  if(lessons[i]?.id==="p3"&&(j===0||j===1)){
-  const response=await fetch("/books/h11/paragraph-3-point-"+(j+1)+".json",{cache:"no-store"});
-  if(response.ok){
-   const data=await response.json();
-   if(Array.isArray(data.blocks)&&data.blocks.length){
-    const paragraphs=data.blocks.filter(b=>b.type==="text").map(b=>b.text);
-    const source=data.blocks.flatMap(b=>b.type==="terms"?(b.entries||[]).map(e=>e.term+": "+e.definition):b.text?[b.text]:[]);
-    const result={id:"p3",title:lessons[i].title,point:j+1,pointCount:(points.p3||[]).length,
-     pages:data.pages,paragraphs,blocks:data.blocks,text:source.join("\n\n")};
-    textCache.set(key,result);
-    return result;
-   }
-  }
+  const url="/books/h11/paragraph-3-point-"+(j+1)+".json";
+  const response=await fetch(url,{cache:"no-store"});
+  if(!response.ok)throw Error("Не вдалося завантажити оновлений текст пункту. Онови сторінку.");
+  const data=await response.json();
+  if(data.lessonId!=="p3"||data.point!==j+1||!Array.isArray(data.blocks)||!data.blocks.length)
+   throw Error("Отримано неправильну версію тексту пункту.");
+  const paragraphs=data.blocks.filter(b=>b.type==="text").map(b=>b.text);
+  if(!paragraphs.length)throw Error("У цьому пункті відсутній текст.");
+  const source=data.blocks.flatMap(b=>b.type==="terms"?(b.entries||[]).map(e=>e.term+": "+e.definition):b.text?[b.text]:[]);
+  const result={id:"p3",title:lessons[i].title,point:j+1,pointCount:(points.p3||[]).length,
+   pages:data.pages,paragraphs,blocks:data.blocks,text:source.join("\n\n")};
+  textCache.set(key,result);
+  return result;
  }
  const req=await fetch("/api/ebook/"+BOOK+"/"+(i+1)+"/"+(j+1));
  let result;try{result=await req.json()}catch{throw Error("Сервер не повернув електронний текст")}
