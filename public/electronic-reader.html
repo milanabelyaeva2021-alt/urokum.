@@ -329,6 +329,21 @@ mark.ebook-source-highlight{background:rgba(166,126,237,.23)!important;color:inh
 .teacher-edit-controls .primary{padding:7px 11px;min-height:32px;font-size:12px}
 .teacher-message:has(.teacher-edit-input){width:100%;max-width:100%;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .teacher-message:has(.teacher-edit-input) .teacher-message-action{color:var(--muted)!important}
+
+/* Chronology exercise: movable full-width event cards with arrows on the right. */
+.chronology-list{display:grid;gap:9px;margin:18px 0}
+.chronology-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);line-height:1.45}
+.chronology-name{min-width:0;flex:1}
+.chronology-arrows{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto}
+.chronology-arrow{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#6946a8;color:white;font-size:21px;font-weight:700;cursor:pointer;line-height:1}
+.chronology-arrow:hover:not(:disabled){background:#503386}
+.chronology-arrow:focus-visible{outline:3px solid #b89af0;outline-offset:2px}
+.chronology-arrow:disabled{opacity:.28;cursor:default}
+.chronology-row.answer-correct{background:#e0f5e7;border:2px solid #31995b;color:#175c38}
+.chronology-row.answer-wrong{background:#ffe5e6;border:2px solid #d86b72;color:#842830}
+:root[data-theme="dark"] .chronology-row.answer-correct{background:#183e2a;color:#d8ffe3;border-color:#369963}
+:root[data-theme="dark"] .chronology-row.answer-wrong{background:#49232a;color:#ffe1e3;border-color:#dd747b}
+@media(max-width:540px){.chronology-row{padding:10px;gap:7px;min-height:60px}.chronology-arrows{gap:4px}.chronology-arrow{width:32px;height:32px;font-size:19px}}
 </style>
 </head>
 <body>
