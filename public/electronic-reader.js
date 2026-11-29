@@ -2112,7 +2112,7 @@ function showQuestion(){
   if(verified||!current())return;
   verified=true;state.skipped=(state.skipped||0)+1;
   state.results[index]={status:"skipped",question:q.question,type:q.type||"choice",correctAnswer:
-    q.type==="open"?q.referenceAnswer:q.type==="short"?q.answers.join("; "):(q.type==="match"||q.type==="order")?q.answers.map((x,i)=>(i+1)+"-"+("АБВГҐ"[x])).join(", "):q.type==="multi"?q.answers.map(x=>x+1).join(", "):q.options?.[q.correct]||""};
+    q.type==="open"?(q.displayAnswer||"Відповідь перевіряється за змістом."):q.type==="short"?q.answers.join("; "):(q.type==="match"||q.type==="order")?q.answers.map((x,i)=>(i+1)+"-"+("АБВГҐ"[x])).join(", "):q.type==="multi"?q.answers.map(x=>x+1).join(", "):q.options?.[q.correct]||""};
   state.index++;
   if(state.index===state.questions.length)finishQuiz(state.mode);
   else{showQuestion();go($("quiz"))}
@@ -2344,14 +2344,14 @@ function showQuestion(){
     });
     if(!current()||verified)return;
     const status=data.passed===true?"correct":data.passed===false?"wrong":"ungraded";
-    record({status,userAnswer:answer,correctAnswer:q.referenceAnswer,explanation:data.answer||""},
+    record({status,userAnswer:answer,correctAnswer:q.displayAnswer||"Відповідь перевіряється за змістом.",explanation:data.answer||""},
       (status==="correct"?"✓ Правильно. ":status==="wrong"?"✕ Відповідь неправильна або неповна. ":"Перевірка без оцінки. ")+
-      (data.answer||"Орієнтовна відповідь: "+q.referenceAnswer));
+      (data.answer||"Відповідь перевірено."));
    }catch(error){
     if(!current()||verified)return;
-    record({status:"ungraded",userAnswer:answer,correctAnswer:q.referenceAnswer,
+    record({status:"ungraded",userAnswer:answer,correctAnswer:q.displayAnswer||"Відповідь перевіряється за змістом.",
       explanation:"ШІ зараз не відповідає."},
-      "ШІ зараз недоступний, тому не зараховую відповідь як правильну. Орієнтовна відповідь: "+q.referenceAnswer);
+      "ШІ зараз недоступний, тому не зараховую відповідь як правильну."+(q.displayAnswer?" Орієнтовна відповідь: "+q.displayAnswer:""));
    }
   };
   card.append(input,check,skipOne,feedback);return;
